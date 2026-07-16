@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Journal — a place for what you carry from sleep</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-void: #0A0714;
+            --bg-deep: #130D28;
+            --bg-deep-2: #1B1338;
+            --glass-fill: rgba(167, 139, 250, 0.07);
+            --glass-fill-strong: rgba(167, 139, 250, 0.13);
+            --glass-border: rgba(196, 181, 253, 0.16);
+            --glass-border-strong: rgba(196, 181, 253, 0.30);
+            --moon: #F6F1FF;
+            --lavender: #A78BFA;
+            --lilac: #DCC9FF;
+            --text-primary: #EDE9FA;
+            --text-muted: #9689BE;
+            --text-faint: #5F5484;
+            --tag-happy: #FBBF6C;
+            --tag-strange: #5FE0DA;
+            --tag-nightmare: #F0708A;
+            --tag-adventure: #7FE0A0;
+            --font-display: 'Fraunces', serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            line-height: 1.5;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(96, 60, 180, 0.35), transparent),
+                radial-gradient(ellipse 60% 40% at 90% 20%, rgba(167, 139, 250, 0.10), transparent),
+                var(--bg-void);
+            z-index: -2;
+        }
+
+        .stars {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--moon);
+            animation: twinkle var(--dur) ease-in-out infinite;
+            opacity: var(--op);
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: var(--op);
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: calc(var(--op) * 0.25);
+                transform: scale(0.7);
+            }
+        }
+
+        ::selection {
+            background: rgba(167, 139, 250, 0.35);
+        }
+
+        /* Layout shell */
+        .wrap {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Nav */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(16px);
+            background: rgba(10, 7, 20, 0.55);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        nav .wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+        }
+
+        .brand {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 1.15rem;
+            letter-spacing: 0.01em;
+            color: var(--moon);
+        }
+
+        .brand span {
+            color: var(--lavender);
+            font-style: normal;
+        }
+
+        nav .links {
+            display: flex;
+            gap: 28px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        nav .links a {
+            color: inherit;
+            text-decoration: none;
+            transition: color .2s;
+        }
+
+        nav .links a:hover {
+            color: var(--lilac);
+        }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            padding: 110px 24px 90px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .moon-stage {
+            width: 132px;
+            height: 132px;
+            position: relative;
+            margin-bottom: 38px;
+        }
+
+        .moon-body {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 32%, #FFFCF5 0%, #F1E9FF 40%, #C9B8EE 75%, #8E79C4 100%);
+            box-shadow: 0 0 60px 10px rgba(167, 139, 250, 0.35), 0 0 120px 40px rgba(120, 90, 200, 0.15);
+            animation: float 7s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .moon-body::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 68% 60%, rgba(120, 100, 170, 0.35) 0 6%, transparent 7%),
+                radial-gradient(circle at 40% 70%, rgba(120, 100, 170, 0.25) 0 9%, transparent 10%),
+                radial-gradient(circle at 60% 25%, rgba(120, 100, 170, 0.2) 0 5%, transparent 6%);
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-14px);
+            }
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--lavender);
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+            line-height: 1.05;
+            color: var(--moon);
+            max-width: 800px;
+        }
+
+        h1 em {
+            font-style: italic;
+            color: var(--lilac);
+            font-weight: 400;
+        }
+
+        .hero p.sub {
+            margin-top: 22px;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 480px;
+            line-height: 1.65;
+        }
+
+        .hero-cta {
+            margin-top: 38px;
+            display: flex;
+            gap: 14px;
+        }
+
+        .btn {
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 0.92rem;
+            padding: 13px 26px;
+            border-radius: 100px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .btn-primary {
+            background: var(--lavender);
+            color: #150F2E;
+        }
+
+        .btn-primary:hover {
+            background: var(--lilac);
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-primary);
+            border-color: var(--glass-border-strong);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--lavender);
+            color: var(--lilac);
+        }
+
+        /* Section shell */
+        section {
+            padding: 60px 24px;
+        }
+
+        .section-head {
+            max-width: 640px;
+            margin: 0 auto 34px;
+            text-align: left;
+        }
+
+        .section-head .num {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-faint);
+            letter-spacing: 0.1em;
+        }
+
+        .section-head h2 {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 1.9rem;
+            color: var(--moon);
+            margin-top: 8px;
+        }
+
+        .section-head p {
+            color: var(--text-muted);
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+
+        /* Glass card */
+        .glass {
+            background: var(--glass-fill);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        /* Write form */
+        .form-card {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        .field {
+            margin-bottom: 22px;
+        }
+
+        .field label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            margin-bottom: 10px;
+        }
+
+        input[type=text],
+        textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 13px 15px;
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: border-color .2s;
+        }
+
+        input[type=text]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--lavender);
+        }
+
+        input[type=text]::placeholder,
+        textarea::placeholder {
+            color: var(--text-faint);
+        }
+
+        textarea {
+            min-height: 120px;
+            line-height: 1.6;
+        }
+
+        .mood-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .mood-opt {
+            flex: 1;
+            text-align: center;
+            padding: 12px 6px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            font-size: 1.4rem;
+            transition: all .2s;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .mood-opt span {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            margin-top: 6px;
+            color: var(--text-faint);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .mood-opt.active {
+            border-color: var(--lavender);
+            background: var(--glass-fill-strong);
+            transform: translateY(-2px);
+        }
+
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tag-chip {
+            padding: 9px 16px;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .tag-chip::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--dot);
+        }
+
+        .tag-chip.active {
+            color: var(--text-primary);
+            border-color: var(--dot);
+            background: color-mix(in srgb, var(--dot) 15%, transparent);
+        }
+
+        .tag-chip[data-tag="Happy"] {
+            --dot: var(--tag-happy);
+        }
+
+        .tag-chip[data-tag="Strange"] {
+            --dot: var(--tag-strange);
+        }
+
+        .tag-chip[data-tag="Nightmare"] {
+            --dot: var(--tag-nightmare);
+        }
+
+        .tag-chip[data-tag="Adventure"] {
+            --dot: var(--tag-adventure);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+
+        /* Constellation */
+        .constellation-wrap {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 28px;
+            position: relative;
+        }
+
+        #constellation {
+            width: 100%;
+            height: 340px;
+            display: block;
+        }
+
+        .constellation-empty {
+            text-align: center;
+            color: var(--text-faint);
+            font-size: 0.9rem;
+            padding: 80px 20px;
+            font-family: var(--font-mono);
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 18px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend i {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Calendar */
+        .cal-wrap {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 28px;
+        }
+
+        .cal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+
+        .cal-head h3 {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            color: var(--moon);
+            font-weight: 500;
+        }
+
+        .cal-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .2s;
+        }
+
+        .cal-nav button:hover {
+            border-color: var(--lavender);
+            color: var(--lilac);
+        }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .cal-dow {
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-faint);
+            padding-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .cal-day {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            position: relative;
+            cursor: default;
+            border: 1px solid transparent;
+        }
+
+        .cal-day.empty {
+            visibility: hidden;
+        }
+
+        .cal-day.has-entry {
+            cursor: pointer;
+            border-color: var(--glass-border);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .cal-day.has-entry:hover {
+            border-color: var(--lavender);
+        }
+
+        .cal-day .moon-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-top: 3px;
+            box-shadow: 0 0 8px 1px var(--glow);
+        }
+
+        .cal-day.today {
+            color: var(--moon);
+            font-weight: 600;
+        }
+
+        .cal-day.today::before {
+            content: '';
+            position: absolute;
+            top: 3px;
+            right: 5px;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--lavender);
+        }
+
+        /* Entries list */
+        .entries-wrap {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 180px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            padding: 10px 18px;
+            color: var(--text-primary);
+            font-size: 0.88rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--lavender);
+        }
+
+        .filter-chip {
+            padding: 8px 15px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .filter-chip.active {
+            color: var(--bg-void);
+            background: var(--lavender);
+            border-color: var(--lavender);
+        }
+
+        .entry-card {
+            padding: 22px 24px;
+            margin-bottom: 14px;
+            transition: border-color .2s;
+        }
+
+        .entry-card:hover {
+            border-color: var(--glass-border-strong);
+        }
+
+        .entry-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .entry-title {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            color: var(--moon);
+            font-weight: 500;
+        }
+
+        .entry-date {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-faint);
+            white-space: nowrap;
+            margin-top: 4px;
+        }
+
+        .entry-mood {
+            font-size: 1.3rem;
+        }
+
+        .entry-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.65;
+            margin-bottom: 14px;
+            white-space: pre-wrap;
+        }
+
+        .entry-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .entry-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mini-tag {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-family: var(--font-mono);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--text-muted);
+            border: 1px solid var(--glass-border);
+        }
+
+        .mini-tag::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--dot);
+        }
+
+        .mini-tag[data-tag="Happy"] {
+            --dot: var(--tag-happy);
+        }
+
+        .mini-tag[data-tag="Strange"] {
+            --dot: var(--tag-strange);
+        }
+
+        .mini-tag[data-tag="Nightmare"] {
+            --dot: var(--tag-nightmare);
+        }
+
+        .mini-tag[data-tag="Adventure"] {
+            --dot: var(--tag-adventure);
+        }
+
+        .entry-actions {
+            display: flex;
+            gap: 14px;
+        }
+
+        .entry-actions button {
+            background: none;
+            border: none;
+            color: var(--text-faint);
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-family: var(--font-body);
+            transition: color .2s;
+        }
+
+        .entry-actions button:hover {
+            color: var(--lilac);
+        }
+
+        .entry-actions button.danger:hover {
+            color: var(--tag-nightmare);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-faint);
+        }
+
+        .empty-state .glyph {
+            font-size: 2rem;
+            margin-bottom: 14px;
+            opacity: .6;
+        }
+
+        .empty-state p {
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 50px 24px 70px;
+            color: var(--text-faint);
+            font-size: 0.78rem;
+            font-family: var(--font-mono);
+        }
+
+        @media (max-width:600px) {
+            nav .links {
+                display: none;
+            }
+
+            .mood-row {
+                flex-wrap: wrap;
+            }
+
+            .mood-opt {
+                min-width: 56px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .moon-body,
+            .star {
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="stars" id="starsField"></div>
+
+    <nav>
+        <div class="wrap">
+            <div class="brand">dream<span>journal</span></div>
+            <div class="links">
+                <a href="#write">Write</a>
+                <a href="#patterns">Patterns</a>
+                <a href="#calendar">Calendar</a>
+                <a href="#entries">Entries</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="moon-stage">
+            <div class="moon-body"></div>
+        </div>
+        <div class="eyebrow">A quiet place for what you carry from sleep</div>
+        <h1>Every night leaves<br><em>a trace.</em> Keep it.</h1>
+        <p class="sub">Write down what you remember before it fades. Watch your dreams form patterns — a constellation
+            of the mind you visit while your body rests.</p>
+        <div class="hero-cta">
+            <button class="btn btn-primary" onclick="document.getElementById('write').scrollIntoView()">Record tonight's
+                dream</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('patterns').scrollIntoView()">See my
+                patterns</button>
+        </div>
+    </header>
+
+    <section id="write">
+        <div class="section-head wrap">
+            <div class="num">01 — Tonight</div>
+            <h2>What did you dream?</h2>
+            <p>Write it while it's still close. Even fragments count.</p>
+        </div>
+        <div class="glass form-card">
+            <div class="field">
+                <label>Title</label>
+                <input type="text" id="entryTitle" placeholder="A name for this dream">
+            </div>
+            <div class="field">
+                <label>The dream</label>
+                <textarea id="entryText"
+                    placeholder="Start anywhere — the last thing you remember, a feeling, a room, a face..."></textarea>
+            </div>
+            <div class="field">
+                <label>How did it feel</label>
+                <div class="mood-row" id="moodRow">
+                    <div class="mood-opt" data-mood="5">🌕<span>Wonderful</span></div>
+                    <div class="mood-opt" data-mood="4">🌔<span>Good</span></div>
+                    <div class="mood-opt" data-mood="3">🌗<span>Neutral</span></div>
+                    <div class="mood-opt" data-mood="2">🌘<span>Uneasy</span></div>
+                    <div class="mood-opt" data-mood="1">🌑<span>Shaken</span></div>
+                </div>
+            </div>
+            <div class="field">
+                <label>Tags</label>
+                <div class="tag-row" id="tagRow">
+                    <div class="tag-chip" data-tag="Happy">Happy</div>
+                    <div class="tag-chip" data-tag="Strange">Strange</div>
+                    <div class="tag-chip" data-tag="Nightmare">Nightmare</div>
+                    <div class="tag-chip" data-tag="Adventure">Adventure</div>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" id="saveBtn">Save dream</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="patterns">
+        <div class="section-head wrap">
+            <div class="num">02 — Patterns</div>
+            <h2>Your dream constellation</h2>
+            <p>Each dream becomes a star. Nearby stars from the same stretch of nights draw themselves together.</p>
+        </div>
+        <div class="glass constellation-wrap">
+            <svg id="constellation" viewBox="0 0 760 340"></svg>
+            <div class="legend">
+                <span><i style="background:var(--tag-happy)"></i>Happy</span>
+                <span><i style="background:var(--tag-strange)"></i>Strange</span>
+                <span><i style="background:var(--tag-nightmare)"></i>Nightmare</span>
+                <span><i style="background:var(--tag-adventure)"></i>Adventure</span>
+                <span><i style="background:var(--text-faint)"></i>Untagged</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="calendar">
+        <div class="section-head wrap">
+            <div class="num">03 — Calendar</div>
+            <h2>A month of nights</h2>
+            <p>Days you recorded a dream show as a moon, colored by how it felt.</p>
+        </div>
+        <div class="glass cal-wrap">
+            <div class="cal-head">
+                <button class="cal-nav-btn" id="prevMonth"
+                    style="all:unset;cursor:pointer;color:var(--text-muted);padding:6px;">‹</button>
+                <h3 id="calLabel">Month</h3>
+                <button id="nextMonth" style="all:unset;cursor:pointer;color:var(--text-muted);padding:6px;">›</button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+        </div>
+    </section>
+
+    <section id="entries">
+        <div class="section-head wrap">
+            <div class="num">04 — Archive</div>
+            <h2>Everything you've kept</h2>
+        </div>
+        <div class="entries-wrap">
+            <div class="filter-row">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search your dreams...">
+                <div class="filter-chip active" data-filter="All">All</div>
+                <div class="filter-chip" data-filter="Happy">Happy</div>
+                <div class="filter-chip" data-filter="Strange">Strange</div>
+                <div class="filter-chip" data-filter="Nightmare">Nightmare</div>
+                <div class="filter-chip" data-filter="Adventure">Adventure</div>
+            </div>
+            <div id="entriesList"></div>
+        </div>
+    </section>
+
+    <footer>made for nights you don't want to forget · stored only on this device</footer>
+
+    <script>
+        (function () {
+            // ---------- starfield ----------
+            const starsField = document.getElementById('starsField');
+            for (let i = 0; i < 70; i++) {
+                const s = document.createElement('div');
+                s.className = 'star';
+                const size = (Math.random() * 2 + 0.6).toFixed(1);
+                s.style.width = size + 'px';
+                s.style.height = size + 'px';
+                s.style.left = Math.random() * 100 + '%';
+                s.style.top = Math.random() * 100 + '%';
+                s.style.setProperty('--dur', (2.5 + Math.random() * 4).toFixed(1) + 's');
+                s.style.setProperty('--op', (0.3 + Math.random() * 0.6).toFixed(2));
+                s.style.animationDelay = (Math.random() * 4).toFixed(1) + 's';
+                starsField.appendChild(s);
+            }
+
+            // ---------- state ----------
+            const STORAGE_KEY = 'dreamJournalEntries';
+            const MOODS = { 5: '🌕', 4: '🌔', 3: '🌗', 2: '🌘', 1: '🌑' };
+            const TAG_COLORS = { Happy: 'var(--tag-happy)', Strange: 'var(--tag-strange)', Nightmare: 'var(--tag-nightmare)', Adventure: 'var(--tag-adventure)' };
+            const TAG_HEX = { Happy: '#FBBF6C', Strange: '#5FE0DA', Nightmare: '#F0708A', Adventure: '#7FE0A0' };
+
+            function loadEntries() {
+                try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+                catch (e) { return []; }
+            }
+            function saveEntries(entries) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+            }
+            let entries = loadEntries();
+
+            // ---------- write form ----------
+            let selectedMood = null;
+            let selectedTags = new Set();
+            let editingId = null;
+
+            const moodRow = document.getElementById('moodRow');
+            moodRow.addEventListener('click', e => {
+                const opt = e.target.closest('.mood-opt');
+                if (!opt) return;
+                moodRow.querySelectorAll('.mood-opt').forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+                selectedMood = opt.dataset.mood;
+            });
+
+            const tagRow = document.getElementById('tagRow');
+            tagRow.addEventListener('click', e => {
+                const chip = e.target.closest('.tag-chip');
+                if (!chip) return;
+                const tag = chip.dataset.tag;
+                if (selectedTags.has(tag)) { selectedTags.delete(tag); chip.classList.remove('active'); }
+                else { selectedTags.add(tag); chip.classList.add('active'); }
+            });
+
+            function resetForm() {
+                document.getElementById('entryTitle').value = '';
+                document.getElementById('entryText').value = '';
+                moodRow.querySelectorAll('.mood-opt').forEach(o => o.classList.remove('active'));
+                tagRow.querySelectorAll('.tag-chip').forEach(c => c.classList.remove('active'));
+                selectedMood = null;
+                selectedTags = new Set();
+                editingId = null;
+                document.getElementById('saveBtn').textContent = 'Save dream';
+            }
+
+            document.getElementById('saveBtn').addEventListener('click', () => {
+                const title = document.getElementById('entryTitle').value.trim();
+                const text = document.getElementById('entryText').value.trim();
+                if (!text) {
+                    document.getElementById('entryText').focus();
+                    return;
+                }
+                if (editingId) {
+                    const idx = entries.findIndex(en => en.id === editingId);
+                    if (idx > -1) {
+                        entries[idx] = { ...entries[idx], title: title || 'Untitled dream', text, mood: selectedMood, tags: Array.from(selectedTags) };
+                    }
+                } else {
+                    entries.unshift({
+                        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+                        title: title || 'Untitled dream',
+                        text,
+                        mood: selectedMood,
+                        tags: Array.from(selectedTags),
+                        date: new Date().toISOString()
+                    });
+                }
+                saveEntries(entries);
+                resetForm();
+                renderAll();
+            });
+
+            // ---------- entries list ----------
+            const entriesList = document.getElementById('entriesList');
+            const searchInput = document.getElementById('searchInput');
+            const filterChips = document.querySelectorAll('.filter-chip');
+            let activeFilter = 'All';
+
+            filterChips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    filterChips.forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    activeFilter = chip.dataset.filter;
+                    renderEntries();
+                });
+            });
+            searchInput.addEventListener('input', renderEntries);
+
+            function formatDate(iso) {
+                const d = new Date(iso);
+                return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            }
+
+            function renderEntries() {
+                const q = searchInput.value.trim().toLowerCase();
+                let filtered = entries.filter(en => {
+                    const matchesFilter = activeFilter === 'All' || en.tags.includes(activeFilter);
+                    const matchesSearch = !q || en.title.toLowerCase().includes(q) || en.text.toLowerCase().includes(q);
+                    return matchesFilter && matchesSearch;
+                });
+
+                if (filtered.length === 0) {
+                    entriesList.innerHTML = `<div class="empty-state"><div class="glyph">🌙</div><p>${entries.length === 0 ? 'no dreams recorded yet' : 'nothing matches here'}</p></div>`;
+                    return;
+                }
+
+                entriesList.innerHTML = filtered.map(en => {
+                    const tagsHtml = en.tags.map(t => `<span class="mini-tag" data-tag="${t}">${t}</span>`).join('');
+                    return `
+      <div class="glass entry-card" data-id="${en.id}">
+        <div class="entry-top">
+          <div>
+            <div class="entry-title">${escapeHtml(en.title)}</div>
+            <div class="entry-date">${formatDate(en.date)}</div>
+          </div>
+          <div class="entry-mood">${en.mood ? MOODS[en.mood] : ''}</div>
+        </div>
+        <div class="entry-text">${escapeHtml(en.text)}</div>
+        <div class="entry-bottom">
+          <div class="entry-tags">${tagsHtml}</div>
+          <div class="entry-actions">
+            <button class="edit-btn">Edit</button>
+            <button class="danger delete-btn">Delete</button>
+          </div>
+        </div>
+      </div>`;
+                }).join('');
+            }
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            entriesList.addEventListener('click', e => {
+                const card = e.target.closest('.entry-card');
+                if (!card) return;
+                const id = card.dataset.id;
+                if (e.target.classList.contains('delete-btn')) {
+                    if (confirm('Delete this dream? This cannot be undone.')) {
+                        entries = entries.filter(en => en.id !== id);
+                        saveEntries(entries);
+                        renderAll();
+                    }
+                } else if (e.target.classList.contains('edit-btn')) {
+                    const en = entries.find(en => en.id === id);
+                    if (!en) return;
+                    editingId = id;
+                    document.getElementById('entryTitle').value = en.title;
+                    document.getElementById('entryText').value = en.text;
+                    selectedTags = new Set(en.tags);
+                    selectedMood = en.mood;
+                    moodRow.querySelectorAll('.mood-opt').forEach(o => o.classList.toggle('active', o.dataset.mood === en.mood));
+                    tagRow.querySelectorAll('.tag-chip').forEach(c => c.classList.toggle('active', en.tags.includes(c.dataset.tag)));
+                    document.getElementById('saveBtn').textContent = 'Update dream';
+                    document.getElementById('write').scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+
+            // ---------- constellation ----------
+            function renderConstellation() {
+                const svg = document.getElementById('constellation');
+                if (entries.length === 0) {
+                    svg.innerHTML = `<text x="380" y="170" text-anchor="middle" fill="#5F5484" font-family="JetBrains Mono, monospace" font-size="13">your constellation forms as you record dreams</text>`;
+                    return;
+                }
+                const W = 760, H = 340;
+                // deterministic pseudo-random positions per entry id
+                function seedRand(seed) {
+                    let h = 0;
+                    for (let i = 0; i < seed.length; i++) { h = (h * 31 + seed.charCodeAt(i)) >>> 0; }
+                    return function () { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967295; };
+                }
+                const points = entries.slice(0, 60).map(en => {
+                    const rnd = seedRand(en.id);
+                    const margin = 40;
+                    return {
+                        id: en.id,
+                        x: margin + rnd() * (W - margin * 2),
+                        y: margin + rnd() * (H - margin * 2),
+                        color: en.tags[0] ? TAG_HEX[en.tags[0]] : '#9689BE',
+                        title: en.title
+                    };
+                });
+
+                let lines = '';
+                for (let i = 0; i < points.length; i++) {
+                    for (let j = i + 1; j < points.length; j++) {
+                        const dx = points[i].x - points[j].x, dy = points[i].y - points[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 95) {
+                            lines += `<line x1="${points[i].x}" y1="${points[i].y}" x2="${points[j].x}" y2="${points[j].y}" stroke="rgba(196,181,253,0.15)" stroke-width="1"/>`;
+                        }
+                    }
+                }
+                const stars = points.map(p => `
+      <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${p.color}" opacity="0.95">
+        <title>${p.title.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title>
+      </circle>
+      <circle cx="${p.x}" cy="${p.y}" r="9" fill="${p.color}" opacity="0.18"/>
+    `).join('');
+                svg.innerHTML = lines + stars;
+            }
+
+            // ---------- calendar ----------
+            let calYear, calMonth;
+            const today = new Date();
+            calYear = today.getFullYear();
+            calMonth = today.getMonth();
+
+            function entriesByDay(year, month) {
+                const map = {};
+                entries.forEach(en => {
+                    const d = new Date(en.date);
+                    if (d.getFullYear() === year && d.getMonth() === month) {
+                        const day = d.getDate();
+                        if (!map[day]) map[day] = [];
+                        map[day].push(en);
+                    }
+                });
+                return map;
+            }
+
+            function dominantMoodColor(dayEntries) {
+                const moodOrder = ['Nightmare', 'Strange', 'Adventure', 'Happy'];
+                for (const tag of moodOrder) {
+                    if (dayEntries.some(en => en.tags.includes(tag))) return TAG_HEX[tag];
+                }
+                return '#A78BFA';
+            }
+
+            function renderCalendar() {
+                const label = document.getElementById('calLabel');
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                label.textContent = `${monthNames[calMonth]} ${calYear}`;
+
+                const grid = document.getElementById('calGrid');
+                const dows = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+                let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+                const firstDay = new Date(calYear, calMonth, 1).getDay();
+                const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+                const dayMap = entriesByDay(calYear, calMonth);
+
+                for (let i = 0; i < firstDay; i++) { html += `<div class="cal-day empty"></div>`; }
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const isToday = today.getFullYear() === calYear && today.getMonth() === calMonth && today.getDate() === day;
+                    const dayEntries = dayMap[day];
+                    if (dayEntries) {
+                        const color = dominantMoodColor(dayEntries);
+                        html += `<div class="cal-day has-entry ${isToday ? 'today' : ''}" data-day="${day}">
+          ${day}
+          <div class="moon-dot" style="background:${color}; --glow:${color}"></div>
+        </div>`;
+                    } else {
+                        html += `<div class="cal-day ${isToday ? 'today' : ''}">${day}</div>`;
+                    }
+                }
+                grid.innerHTML = html;
+            }
+
+            document.getElementById('prevMonth').addEventListener('click', () => {
+                calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
+                renderCalendar();
+            });
+            document.getElementById('nextMonth').addEventListener('click', () => {
+                calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
+                renderCalendar();
+            });
+
+            document.getElementById('calGrid').addEventListener('click', e => {
+                const cell = e.target.closest('.cal-day.has-entry');
+                if (!cell) return;
+                const day = cell.dataset.day;
+                const dayEntries = entriesByDay(calYear, calMonth)[day];
+                if (dayEntries && dayEntries.length) {
+                    searchInput.value = '';
+                    filterChips.forEach(c => c.classList.remove('active'));
+                    document.querySelector('.filter-chip[data-filter="All"]').classList.add('active');
+                    activeFilter = 'All';
+                    const titles = dayEntries.map(en => en.title).join(', ');
+                    alert(`${titles}\n\nScroll down to the archive to view or edit.`);
+                    document.getElementById('entries').scrollIntoView({ behavior: 'smooth' });
+                    renderEntries();
+                }
+            });
+
+            // ---------- render all ----------
+            function renderAll() {
+                renderEntries();
+                renderConstellation();
+                renderCalendar();
+            }
+            renderAll();
+        })();
+    </script>
+</body>
+
+</html>

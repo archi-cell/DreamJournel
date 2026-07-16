@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Journal — a place for what you carry from sleep</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-void: #0A0714;
+            --bg-deep: #130D28;
+            --bg-deep-2: #1B1338;
+            --glass-fill: rgba(167, 139, 250, 0.07);
+            --glass-fill-strong: rgba(167, 139, 250, 0.13);
+            --glass-border: rgba(196, 181, 253, 0.16);
+            --glass-border-strong: rgba(196, 181, 253, 0.30);
+            --moon: #F6F1FF;
+            --lavender: #A78BFA;
+            --lilac: #DCC9FF;
+            --text-primary: #EDE9FA;
+            --text-muted: #9689BE;
+            --text-faint: #5F5484;
+            --font-display: 'Fraunces', serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background: rgba(167, 139, 250, 0.35);
+        }
+
+        .wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ---------- Stars ---------- */
+        .stars {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--moon);
+            animation: twinkle var(--dur) ease-in-out infinite;
+            opacity: var(--op);
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: var(--op);
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: calc(var(--op) * 0.25);
+                transform: scale(0.7);
+            }
+        }
+
+        /* ---------- Navbar ---------- */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            padding: 20px 0;
+        }
+
+        nav .wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 1.4rem;
+            color: var(--moon);
+        }
+
+        .brand .dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 32%, #FFFCF5 0%, #F1E9FF 40%, #C9B8EE 75%, #8E79C4 100%);
+            box-shadow: 0 0 14px 2px rgba(167, 139, 250, 0.5);
+        }
+
+        .brand span {
+            color: var(--lavender);
+            font-style: normal;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            color: rgba(237, 233, 250, 0.75);
+            text-decoration: none;
+            font-size: 0.88rem;
+            letter-spacing: 0.02em;
+            transition: color .2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--moon);
+        }
+
+        .btn {
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 12px 26px;
+            border-radius: 100px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all .25s cubic-bezier(0.22, 1, 0.36, 1);
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--lavender);
+            color: #150F2E;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.35), 0 0 45px rgba(167, 139, 250, 0.12);
+        }
+
+        .btn-primary:hover {
+            background: var(--lilac);
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-primary);
+            border-color: var(--glass-border-strong);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--lavender);
+            color: var(--lilac);
+        }
+
+        .nav-cta-desktop {
+            display: block;
+        }
+
+        .hamburger {
+            display: none;
+        }
+
+        /* mobile nav */
+        @media (max-width: 860px) {
+            .nav-links {
+                display: none;
+            }
+
+            .nav-cta-desktop {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 6px;
+                width: 34px;
+                height: 34px;
+                cursor: pointer;
+                z-index: 60;
+                position: relative;
+            }
+
+            .hamburger span {
+                display: block;
+                width: 100%;
+                height: 1.5px;
+                background: var(--moon);
+                transition: all .35s cubic-bezier(0.22, 1, 0.36, 1);
+                transform-origin: center;
+            }
+
+            .hamburger.open span:nth-child(1) {
+                transform: translateY(7.5px) rotate(45deg);
+            }
+
+            .hamburger.open span:nth-child(2) {
+                opacity: 0;
+                transform: scaleX(0);
+            }
+
+            .hamburger.open span:nth-child(3) {
+                transform: translateY(-7.5px) rotate(-45deg);
+            }
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100vh;
+            width: 85%;
+            max-width: 340px;
+            background: rgba(10, 7, 20, 0.96);
+            backdrop-filter: blur(24px);
+            border-left: 1px solid var(--glass-border);
+            z-index: 55;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 26px;
+            padding: 0 40px;
+            transform: translateX(100%);
+            transition: transform .45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+
+        .mobile-menu a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 1.1rem;
+            opacity: 0;
+            transform: translateX(24px);
+            transition: all .4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .mobile-menu.open a {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .mobile-menu.open a:nth-child(1) {
+            transition-delay: 150ms;
+        }
+
+        .mobile-menu.open a:nth-child(2) {
+            transition-delay: 225ms;
+        }
+
+        .mobile-menu.open a:nth-child(3) {
+            transition-delay: 300ms;
+        }
+
+        .mobile-menu.open a:nth-child(4) {
+            transition-delay: 375ms;
+        }
+
+        .mobile-menu .btn {
+            margin-top: 10px;
+            align-self: flex-start;
+            opacity: 0;
+            transform: translateX(24px);
+            transition: all .4s cubic-bezier(0.22, 1, 0.36, 1);
+            transition-delay: 450ms;
+        }
+
+        .mobile-menu.open .btn {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* ---------- Hero ---------- */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 24px;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -5%, rgba(96, 60, 180, 0.4), transparent),
+                radial-gradient(ellipse 60% 40% at 88% 15%, rgba(167, 139, 250, 0.14), transparent),
+                var(--bg-void);
+        }
+
+        .moon-stage {
+            width: 118px;
+            height: 118px;
+            position: relative;
+            margin-bottom: 34px;
+        }
+
+        .moon-body {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 32%, #FFFCF5 0%, #F1E9FF 40%, #C9B8EE 75%, #8E79C4 100%);
+            box-shadow: 0 0 60px 10px rgba(167, 139, 250, 0.35), 0 0 120px 40px rgba(120, 90, 200, 0.15);
+            animation: float 7s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .moon-body::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 68% 60%, rgba(120, 100, 170, 0.35) 0 6%, transparent 7%),
+                radial-gradient(circle at 40% 70%, rgba(120, 100, 170, 0.25) 0 9%, transparent 10%),
+                radial-gradient(circle at 60% 25%, rgba(120, 100, 170, 0.2) 0 5%, transparent 6%);
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-14px);
+            }
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--lavender);
+            margin-bottom: 22px;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: clamp(2.4rem, 6.2vw, 5.4rem);
+            line-height: 1.03;
+            color: var(--moon);
+            max-width: 900px;
+            text-shadow: 0 0 60px rgba(196, 181, 253, 0.25);
+        }
+
+        h1 em {
+            font-style: italic;
+            color: var(--lilac);
+            font-weight: 400;
+        }
+
+        .hero .sub {
+            margin-top: 22px;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 480px;
+            line-height: 1.65;
+        }
+
+        .hero-cta {
+            margin-top: 40px;
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 34px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-faint);
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .scroll-hint .line {
+            width: 1px;
+            height: 34px;
+            background: linear-gradient(var(--lavender), transparent);
+            animation: pulse-line 2.2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-line {
+
+            0%,
+            100% {
+                opacity: .3;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* ---------- Quote / manifesto section ---------- */
+        .manifesto {
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #0A0714 0%, #150E2E 32%, #241A47 62%, #3A2A66 100%);
+        }
+
+        .drift-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            will-change: transform, opacity;
+        }
+
+        .orb-left {
+            width: 420px;
+            height: 420px;
+            left: -140px;
+            bottom: 8%;
+            background: radial-gradient(circle, rgba(167, 139, 250, 0.35), transparent 70%);
+        }
+
+        .orb-right {
+            width: 480px;
+            height: 480px;
+            right: -160px;
+            bottom: 18%;
+            background: radial-gradient(circle, rgba(220, 201, 255, 0.28), transparent 70%);
+        }
+
+        .manifesto-content {
+            position: relative;
+            z-index: 3;
+            max-width: 780px;
+            text-align: center;
+            padding: 0 28px;
+        }
+
+        .manifesto-content p.quote {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-weight: 400;
+            color: var(--moon);
+            font-size: clamp(1.35rem, 3.4vw, 2.55rem);
+            line-height: 1.5;
+            text-shadow: 0 0 40px rgba(196, 181, 253, 0.2);
+        }
+
+        .manifesto-content .attribution {
+            margin-top: 30px;
+            color: rgba(237, 233, 250, 0.7);
+            font-size: 0.92rem;
+            letter-spacing: 0.03em;
+            font-family: var(--font-mono);
+        }
+
+        @media (max-width: 640px) {
+
+            .orb-left,
+            .orb-right {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============ NAV ============ -->
+    <nav>
+        <div class="wrap">
+            <a href="#" class="brand" style="text-decoration:none;"><span
+                    class="dot"></span>Dream<span>Journal</span></a>
+            <div class="nav-links">
+                <a href="#about">About</a>
+                <a href="#manifesto">Philosophy</a>
+                <a href="#">Archive</a>
+                <a href="#">Contact</a>
+            </div>
+            <button class="btn btn-primary nav-cta-desktop" onclick="goToJournal()">Open journal</button>
+            <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#about">About</a>
+        <a href="#manifesto">Philosophy</a>
+        <a href="#">Archive</a>
+        <a href="#">Contact</a>
+        <button class="btn btn-primary" onclick="goToJournal()">Open journal</button>
+    </div>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="about">
+        <div class="stars" id="stars"></div>
+
+        <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center;">
+            <div class="moon-stage">
+                <div class="moon-body"></div>
+            </div>
+            <div class="eyebrow">a quiet place for what you carry from sleep</div>
+            <h1>Remember <em>everything</em><br>your mind imagined.</h1>
+            <p class="sub">A calm, private space to write down your dreams the moment you wake — before the details slip
+                away.</p>
+            <div class="hero-cta">
+                <button class="btn btn-primary" onclick="goToJournal()">Begin your dream journal</button>
+                <button class="btn btn-ghost"
+                    onclick="document.getElementById('manifesto').scrollIntoView({behavior:'smooth'})">See how it
+                    works</button>
+            </div>
+        </div>
+
+        <div class="scroll-hint"><span>Scroll</span><span class="line"></span></div>
+    </section>
+
+    <!-- ============ MANIFESTO / QUOTE ============ -->
+    <section class="manifesto" id="manifesto">
+        <div class="drift-layer" id="orbLayer">
+            <div class="glow-orb orb-left" id="orbLeft"></div>
+            <div class="glow-orb orb-right" id="orbRight"></div>
+        </div>
+        <div class="stars" id="starsTwo" style="z-index:2;"></div>
+
+        <div class="manifesto-content">
+            <p class="quote">"Dreams are the part of you that keeps working while the rest of you rests. Write them down
+                before the morning edits them away, and a pattern starts to appear — the things you fear, the places you
+                long for, the people who won't leave. Dream Journal is simply a quiet room to keep them in."</p>
+            <div class="attribution">— why we built this</div>
+        </div>
+    </section>
+
+    <script>
+        // redirect target for the "Open journal" / "Begin your dream journal" CTAs
+        function goToJournal() {
+            window.location.href = 'dream.html'; // points to the Dream Journal app
+        }
+
+        function toggleMenu() {
+            document.getElementById('hamburger').classList.toggle('open');
+            document.getElementById('mobileMenu').classList.toggle('open');
+        }
+
+        // ---------- starfield ----------
+        function buildStars(containerId, count) {
+            const el = document.getElementById(containerId);
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                const size = (Math.random() * 2 + 1).toFixed(1);
+                const top = (Math.random() * 100).toFixed(2);
+                const left = (Math.random() * 100).toFixed(2);
+                const dur = (Math.random() * 3 + 2.5).toFixed(2);
+                const op = (Math.random() * 0.6 + 0.3).toFixed(2);
+                html += `<div class="star" style="width:${size}px;height:${size}px;top:${top}%;left:${left}%;--dur:${dur}s;--op:${op};"></div>`;
+            }
+            el.innerHTML = html;
+        }
+        buildStars('stars', 90);
+        buildStars('starsTwo', 60);
+
+        // ---------- parallax (rAF + lerp, mirrors the reference spec) ----------
+        const orbLeft = document.getElementById('orbLeft');
+        const orbRight = document.getElementById('orbRight');
+        const manifesto = document.getElementById('manifesto');
+
+        let leftCurrent = { x: -200, y: 0, op: 0 };
+        let rightCurrent = { x: 200, y: 0, op: 0 };
+
+        function clamp(min, max, v) { return Math.max(min, Math.min(max, v)); }
+        function lerp(current, target, factor) { return current + (target - current) * factor; }
+
+        function tick() {
+            const rect = manifesto.getBoundingClientRect();
+            const windowHeight = window.innerHeight;
+            const progress = clamp(0, 1, (windowHeight - rect.top) / (windowHeight + rect.height));
+
+            const inView = progress > 0.08 && progress < 0.95;
+            const leftTargetX = inView ? 0 : -220;
+            const rightTargetX = inView ? 0 : 220;
+            const driftY = progress * -40;
+            const targetOp = inView ? 1 : 0;
+
+            leftCurrent.x = lerp(leftCurrent.x, leftTargetX, 0.04);
+            leftCurrent.y = lerp(leftCurrent.y, driftY, 0.04);
+            leftCurrent.op = lerp(leftCurrent.op, targetOp, 0.04);
+
+            rightCurrent.x = lerp(rightCurrent.x, rightTargetX, 0.04);
+            rightCurrent.y = lerp(rightCurrent.y, driftY, 0.04);
+            rightCurrent.op = lerp(rightCurrent.op, targetOp, 0.04);
+
+            orbLeft.style.transform = `translate3d(${leftCurrent.x}px, ${leftCurrent.y}px, 0)`;
+            orbLeft.style.opacity = leftCurrent.op;
+            orbRight.style.transform = `translate3d(${rightCurrent.x}px, ${rightCurrent.y}px, 0)`;
+            orbRight.style.opacity = rightCurrent.op;
+
+            requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+    </script>
+
+</body>
+
+</html>
